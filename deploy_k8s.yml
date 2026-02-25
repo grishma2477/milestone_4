@@ -1,0 +1,99 @@
+---
+- name: Deploy Kubernetes Application
+  hosts: localhost
+  gather_facts: no
+  vars:
+    # Variables to be passed to the Jinja2 template
+    deployment_name: "nginx-deployment"
+    app_name: "nginx"
+    container_name: "nginx"
+    image: "nginx:latest"
+    container_port: 80
+    service_name: "nginx-service"
+    service_port: 80
+    service_type: "LoadBalancer"
+    jinja2_template: "deployment.yml.j2" # Path to the Jinja2 template file
+    output_yaml: "/tmp/deployment.yaml" # Path where the rendered YAML file will be saved
+
+  tasks:
+    - name: Render the Kubernetes Deployment YAML from Jinja2 template
+      template:
+        src: "{{ jinja2_template }}"
+        dest: "{{ output_yaml }}"
+      vars:
+        deployment_name: "{{ deployment_name }}"
+        app_name: "{{ app_name }}"
+        container_name: "{{ container_name }}"
+        image: "{{ image }}"
+        container_port: "{{ container_port }}"
+        service_name: "{{ service_name }}"
+        service_port: "{{ service_port }}"
+        service_type: "{{ service_type }}"
+
+    - name: Apply the Kubernetes Deployment to the Cluster
+      command:
+        cmd: kubectl apply -f "{{ output_yaml }}"
+      register: kubectl_apply_result
+      changed_when: kubectl_apply_result.rc == 0
+
+    - name: Show kubectl apply result
+      debug:
+        var: kubectl_apply_result.stdout
+
+# ----------------------------------------------------------------
+
+- name: Install and Run Nginx using Jinja2
+  hosts: nginx_server
+  become: true
+
+  vars:
+    server_port: 80
+    domain_name: grishma.dev
+    server_name: "{{ domain_name, 'www.' + domain_name }}"
+    server_ip: "{{ '54.196.9.19' }}"
+    email: "grishma@gmail.com"
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Nginx (Ubuntu/Debian)
+      apt:
+        name: nginx
+        state: present
+
+    - name: Install required packages such as certbot and nginx plugin
+      apt:
+        name:
+          - certbot
+          - python3-certbot-nginx
+        state: present
+
+    - name: Obtain Let's Encrypt certificate
+      command: >
+        certbot certonly --nginx
+        -d {{ domain_name }}
+        --email {{ email }}
+        --agree-tos
+        --non-interactive
+      args:
+        creates: /etc/letsencrypt/live/{{ domain_name }}/fullchain.pem
+
+    - name: Copy nginx config using Jinja2 template
+      template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+      notify: Restart nginx
+
+    - name: Start and Enable Nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Restart nginx
+      service:
+        name: nginx
+        state: restarted
