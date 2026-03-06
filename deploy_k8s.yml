@@ -11,6 +11,7 @@
     container_port: 80
     service_name: "nginx-service"
     service_port: 80
+    forward_port: 8080
     service_type: "LoadBalancer"
     jinja2_template: "deployment.yml.j2" # Path to the Jinja2 template file
     output_yaml: "/tmp/deployment.yaml" # Path where the rendered YAML file will be saved
@@ -40,6 +41,10 @@
       debug:
         var: kubectl_apply_result.stdout
 
+    - name: Port Forward to Access the Application
+      command:
+        cmd: kubectl port-forward --address 0.0.0.0 service/{{ service_name }} {{ forward_port }}:{{ container_port }}
+
 # ----------------------------------------------------------------
 
 - name: Install and Run Nginx using Jinja2
@@ -47,10 +52,10 @@
   become: true
 
   vars:
-    server_port: 80
+    server_port: 8080
     domain_name: grishma.dev
     server_name: "{{ domain_name, 'www.' + domain_name }}"
-    server_ip: "{{ '54.196.9.19' }}"
+    server_ip: "{{ '35.184.200.170' }}"
     email: "grishma@gmail.com"
 
   tasks:
