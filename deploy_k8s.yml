@@ -48,7 +48,7 @@
     forward_port: 8080
     service_type: "LoadBalancer"
     jinja2_template: "deployment.yml.j2" # Path to the Jinja2 template file
-    output_yaml: "/tmp/deployment.yaml" # Path where the rendered YAML file will be saved
+    output_yaml: "deployment.yml" # Path where the rendered YAML file will be saved
 
   tasks:
     - name: Render the Kubernetes Deployment YAML from Jinja2 template
