@@ -157,6 +157,6 @@
   tasks:
     - name: Port forward to Kubernetes Service
       command: >
-        kubectl port-forward svc/mile4-service {{ forward_port }}:{{ service_port }}
+        kubectl port-forward --address 0.0.0.0 svc/mile4-service {{ forward_port }}:{{ service_port }}
       async: 3600
       poll: 0
