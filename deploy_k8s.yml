@@ -38,6 +38,14 @@
   gather_facts: no
   vars:
     # Variables to be passed to the Jinja2 template
+    deployment_name: "mile4-deployment"
+    app_name: "mile4-app"
+    container_name: "mile4"
+    image: "grishma2477/milestone4:latest"
+    container_port: 80
+    service_name: "mile4-service"
+    service_port: 80
+    forward_port: 8080
     jinja2_template: "deployment.yml.j2" # Path to the Jinja2 template file
     output_yaml: "deployment.yml" # Path where the rendered YAML file will be saved
 
