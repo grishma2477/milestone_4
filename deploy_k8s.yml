@@ -151,12 +151,11 @@
   hosts: kubernetes_server
   gather_facts: no
   vars:
-    forward_port: 8080
+    container_port: 80
+    service_name: "mile4-service"
     service_port: 80
+    forward_port: 8080
 
   tasks:
     - name: Port forward to Kubernetes Service
-      command: >
-        kubectl port-forward --address 0.0.0.0 svc/mile4-service {{ forward_port }}:{{ service_port }}
-      async: 3600
-      poll: 0
+      command: kubectl port-forward --address 0.0.0.0 service/{{ service_name }} {{ forward_port }}:{{ container_port }}
