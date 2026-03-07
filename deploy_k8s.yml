@@ -55,15 +55,6 @@
       template:
         src: "{{ jinja2_template }}"
         dest: "{{ output_yaml }}"
-      vars:
-        deployment_name: "{{ deployment_name }}"
-        app_name: "{{ app_name }}"
-        container_name: "{{ container_name }}"
-        image: "{{ image }}"
-        container_port: "{{ container_port }}"
-        service_name: "{{ service_name }}"
-        service_port: "{{ service_port }}"
-        service_type: "{{ service_type }}"
 
     - name: Apply the Kubernetes Deployment to the Cluster
       command:
