@@ -1,15 +1,49 @@
 ---
+- name: Build and Push Docker Image from Localhost
+  hosts: localhost
+  become: true
+
+  vars:
+    image_name: grishma2477/milestone4
+    image_tag: latest
+    dockerhub_username: grishma2477
+
+  tasks:
+    - name: Install Docker (Ubuntu/Debian)
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+
+    - name: Start Docker service
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Docker login
+      shell: |
+        echo "{{ dkr_pwd }}" | docker login -u "{{ dockerhub_username }}" --password-stdin
+
+    - name: Build Docker image
+      command: docker build -t {{ image_name }}:{{ image_tag }} .
+
+    - name: Push Docker image
+      command: docker push {{ image_name }}:{{ image_tag }}
+
+# ----------------------------------------------------------------
+
 - name: Deploy Kubernetes Application
   hosts: localhost
   gather_facts: no
   vars:
     # Variables to be passed to the Jinja2 template
-    deployment_name: "nginx-deployment"
-    app_name: "nginx"
-    container_name: "nginx"
-    image: "nginx:latest"
+    deployment_name: "mile4-deployment"
+    app_name: "mile4-app"
+    container_name: "mile4"
+    image: "grishma2477/milestone4:latest"
     container_port: 80
-    service_name: "nginx-service"
+    service_name: "mile4-service"
     service_port: 80
     forward_port: 8080
     service_type: "LoadBalancer"
@@ -52,7 +86,7 @@
   become: true
 
   vars:
-    server_port: 8080
+    server_port: 80
     domain_name: grishma.dev
     server_name: "{{ domain_name, 'www.' + domain_name }}"
     server_ip: "{{ '35.184.200.170' }}"
