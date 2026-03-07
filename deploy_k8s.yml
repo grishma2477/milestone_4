@@ -88,10 +88,6 @@
       debug:
         var: kubectl_apply_result.stdout
 
-    - name: Port Forward to Access the Application
-      command:
-        cmd: kubectl port-forward --address 0.0.0.0 service/{{ service_name }} {{ forward_port }}:{{ container_port }}
-
 # ---------------------------------------------------------------
 
 - name: Install and Run Nginx using Jinja2
@@ -149,3 +145,18 @@
       service:
         name: nginx
         state: restarted
+
+
+- name: Port Forwarding to Kubernetes Service
+  hosts: kubernetes_server
+  gather_facts: no
+  vars:
+    forward_port: 8080
+    service_port: 80
+
+  tasks:
+    - name: Port forward to Kubernetes Service
+      command: >
+        kubectl port-forward svc/mile4-service {{ forward_port }}:{{ service_port }}
+      async: 3600
+      poll: 0
