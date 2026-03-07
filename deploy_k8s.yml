@@ -38,6 +38,24 @@
   gather_facts: no
   vars:
     # Variables to be passed to the Jinja2 template
+    jinja2_template: "deployment.yml.j2" # Path to the Jinja2 template file
+    output_yaml: "deployment.yml" # Path where the rendered YAML file will be saved
+
+  tasks:
+    - name: Render the Kubernetes Deployment YAML from Jinja2 template
+      template:
+        src: "{{ jinja2_template }}"
+        dest: "{{ output_yaml }}"
+
+
+
+# ----------------------------------------------------------------
+
+- name: Deploy Kubernetes Application
+  hosts: kubernetes_server
+  gather_facts: no
+  vars:
+    # Variables to be passed to the Jinja2 template
     deployment_name: "mile4-deployment"
     app_name: "mile4-app"
     container_name: "mile4"
@@ -47,14 +65,9 @@
     service_port: 80
     forward_port: 8080
     service_type: "LoadBalancer"
-    jinja2_template: "deployment.yml.j2" # Path to the Jinja2 template file
     output_yaml: "deployment.yml" # Path where the rendered YAML file will be saved
 
   tasks:
-    - name: Render the Kubernetes Deployment YAML from Jinja2 template
-      template:
-        src: "{{ jinja2_template }}"
-        dest: "{{ output_yaml }}"
 
     - name: Apply the Kubernetes Deployment to the Cluster
       command:
@@ -70,7 +83,7 @@
       command:
         cmd: kubectl port-forward --address 0.0.0.0 service/{{ service_name }} {{ forward_port }}:{{ container_port }}
 
-# ----------------------------------------------------------------
+# ---------------------------------------------------------------
 
 - name: Install and Run Nginx using Jinja2
   hosts: nginx_server
