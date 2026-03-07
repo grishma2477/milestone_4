@@ -34,7 +34,7 @@
 # ----------------------------------------------------------------
 
 - name: Deploy Kubernetes Application
-  hosts: localhost
+  hosts: kubernetes_server
   gather_facts: no
   vars:
     # Variables to be passed to the Jinja2 template
