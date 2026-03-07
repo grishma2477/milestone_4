@@ -103,6 +103,8 @@
 
   tasks:
     - name: Update yum cache
+      yum:
+        update_cache: yes
 
     - name: Install Nginx (Ubuntu/Debian)
       yum:
