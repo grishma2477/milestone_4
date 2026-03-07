@@ -102,17 +102,15 @@
     email: "grishma@gmail.com"
 
   tasks:
-    - name: Update apt cache
-      apt:
-        update_cache: yes
+    - name: Update yum cache
 
     - name: Install Nginx (Ubuntu/Debian)
-      apt:
+      yum:
         name: nginx
         state: present
 
     - name: Install required packages such as certbot and nginx plugin
-      apt:
+      yum:
         name:
           - certbot
           - python3-certbot-nginx
