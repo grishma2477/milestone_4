@@ -46,6 +46,7 @@
     service_name: "mile4-service"
     service_port: 80
     forward_port: 8080
+    service_type: "LoadBalancer"
     jinja2_template: "deployment.yml.j2" # Path to the Jinja2 template file
     output_yaml: "deployment.yml" # Path where the rendered YAML file will be saved
 
